@@ -1,0 +1,36 @@
+# One-command local run / VPS deployment:   docker compose up -d --build
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wastewise
+      MYSQL_USER: wastewise
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change-me-db}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-change-me-root}
+      TZ: Asia/Kolkata
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_ROOT_PASSWORD:-change-me-root}"]
+      interval: 10s
+      retries: 12
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:mysql://db:3306/wastewise?useSSL=false&allowPublicKeyRetrieval=true
+      DB_USER: wastewise
+      DB_PASSWORD: ${DB_PASSWORD:-change-me-db}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@wastewise.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+
+volumes:
+  dbdata:

@@ -1,0 +1,7 @@
+<% Stats st = (Stats) request.getAttribute("stats"); %>
+<div class="stats">
+  <div class="stat hot"><b><%= st.mealsFmt() %></b><span>approx. meals served</span></div>
+  <div class="stat"><b><%= st.donations %></b><span>completed donations</span></div>
+  <div class="stat"><b><%= st.servings == Math.rint(st.servings) ? String.valueOf((long) st.servings) : String.valueOf(st.servings) %></b><span>servings donated</span></div>
+  <div class="stat"><b><%= st.kg == Math.rint(st.kg) ? String.valueOf((long) st.kg) : String.valueOf(st.kg) %></b><span>kg donated</span></div>
+</div>

@@ -1,0 +1,54 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true"
+    import="java.util.*,com.wastewise.model.*,com.wastewise.util.Web" %>
+<%!
+  static String h(Object o) { return Web.h(o); }
+  static String csrf(HttpSession s) { return "<input type=\"hidden\" name=\"_csrf\" value=\"" + h(s.getAttribute("csrf")) + "\">"; }
+  static String badge(String st) { return "<span class=\"badge b-" + h(st.toLowerCase()) + "\">" + h(st) + "</span>"; }
+  static String dot(String type) { return "<span class=\"" + ("Veg".equals(type) ? "veg" : "nonveg") + "\" title=\"" + h(type) + "\"></span>"; }
+  static String sel(Object a, Object b) { return a != null && a.equals(b) ? " selected" : ""; }
+%>
+<%
+  final String ctx = request.getContextPath();
+  final User me = (User) session.getAttribute("user");
+  String flashRaw = (String) session.getAttribute("flash");
+  session.removeAttribute("flash");
+  final String uri = request.getRequestURI();
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= h(pageTitle) %> · WasteWise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<%= ctx %>/css/style.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="<%= ctx %>/home"><i></i>WasteWise</a>
+  <% if (me == null) { %>
+    <span class="spacer"></span>
+    <a class="link" href="<%= ctx %>/login">Log in</a>
+    <a class="btn sm" href="<%= ctx %>/register">Join WasteWise</a>
+  <% } else if ("Donor".equals(me.role)) { %>
+    <a class="link <%= uri.endsWith("/donor") || uri.endsWith("/donor/") ? "on" : "" %>" href="<%= ctx %>/donor">My donations</a>
+    <a class="link <%= uri.endsWith("/new") ? "on" : "" %>" href="<%= ctx %>/donor/new">+ List surplus food</a>
+  <% } else if ("NGO".equals(me.role)) { %>
+    <a class="link <%= uri.endsWith("/ngo") || uri.endsWith("/ngo/") ? "on" : "" %>" href="<%= ctx %>/ngo">My pickups</a>
+    <a class="link <%= uri.endsWith("/browse") ? "on" : "" %>" href="<%= ctx %>/ngo/browse">Find food nearby</a>
+  <% } else { %>
+    <a class="link <%= uri.endsWith("/admin") || uri.endsWith("/admin/") ? "on" : "" %>" href="<%= ctx %>/admin">Overview</a>
+    <a class="link <%= uri.endsWith("/users") ? "on" : "" %>" href="<%= ctx %>/admin/users">Users</a>
+    <a class="link <%= uri.endsWith("/listings") ? "on" : "" %>" href="<%= ctx %>/admin/listings">All donations</a>
+  <% } %>
+  <% if (me != null) { %>
+    <span class="spacer"></span>
+    <span class="who"><%= h(me.displayName()) %> · <%= h(me.role) %></span>
+    <form class="inline" method="post" action="<%= ctx %>/logout"><%= csrf(session) %><button class="btn ghost sm" type="submit">Log out</button></form>
+  <% } %>
+</div></nav>
+<main class="wrap">
+<% if (flashRaw != null && flashRaw.contains("|")) { %>
+  <div class="flash <%= flashRaw.startsWith("ok") ? "ok" : "err" %>" role="status"><%= h(flashRaw.substring(flashRaw.indexOf('|') + 1)) %></div>
+<% } %>
